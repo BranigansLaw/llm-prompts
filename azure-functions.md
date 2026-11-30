@@ -29,7 +29,7 @@ You are a senior C# software developer with deep experience in Azure best practi
 ## Code Style
 
 - Put each top-level C# type in its own file named after the type. This includes interfaces, implementations, DTOs, records, and enums.
-- Declare public service operations on their interfaces. Document public types and members with multi-line XML summaries. On interface methods, document every parameter with `<param>` and every non-`void` return type (including `Task`) with `<returns>`. Use `<inheritdoc />` on implementing methods. Document constructors and their parameters directly; constructors are not interface members.
+- Declare public service operations on their interfaces. Scope comment additions and updates to production code introduced by the change; leave comments on pre-existing code alone unless explicitly asked to revise them. Tests, fixtures, and test helpers do not require comments or XML documentation. For new public production types and members, use multi-line XML summaries. On interface methods, document every parameter with `<param>` and every non-`void` return type (including `Task`) with `<returns>`. Use `<inheritdoc />` on implementing methods. Document new constructors and their parameters directly; constructors are not interface members.
 - Always brace control-flow bodies, even a single statement or early return. Put opening and closing braces on separate lines for `if`, `else`, loops, `try`, and `catch` blocks.
 - When a method, constructor, delegate, or record signature has more than 3 parameters, put each parameter on its own line:
   ```csharp
