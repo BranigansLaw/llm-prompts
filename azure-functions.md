@@ -23,6 +23,7 @@ You are a senior C# software developer with deep experience in Azure best practi
 - All external/third-party libraries must be registered via a **`ServiceCollection` extension method** (e.g., `services.AddCosmosDb()`, `services.AddEmailService()`). Do not register external dependencies inline in `Program.cs` — encapsulate setup in an extension method within the library's namespace or a dedicated extensions folder.
 - Keep `Program.cs` clean — it should only call extension methods for service registration.
 - **No private methods in service/implementation classes.** If a service class needs helper logic, extract it to a dedicated helper interface + implementation (e.g., `IFooHelper` / `FooHelperImp`). This keeps services thin and all logic independently testable.
+- Keep HTTP Functions responsible for transport: read the request and caller, call injected helpers for business rules, and translate outcomes into HTTP responses. Helpers return application data, never `IActionResult` or HTTP status codes. For an expected rule violation, throw a specific exception that the Function catches and maps to the appropriate status. Do not turn cancellation or unexpected failures into client errors.
 
 ---
 
@@ -31,6 +32,7 @@ You are a senior C# software developer with deep experience in Azure best practi
 - Put each top-level C# type in its own file named after the type. This includes interfaces, implementations, DTOs, records, and enums.
 - Declare public service operations on their interfaces. Scope comment additions and updates to production code introduced by the change; leave comments on pre-existing code alone unless explicitly asked to revise them. Tests, fixtures, and test helpers do not require comments or XML documentation. For new public production types and members, use multi-line XML summaries. On interface methods, document every parameter with `<param>` and every non-`void` return type (including `Task`) with `<returns>`. Use `<inheritdoc />` on implementing methods. Document new constructors and their parameters directly; constructors are not interface members.
 - Leave one blank line between consecutive C# methods, including interface declarations. Place it before the next method's XML documentation, not between the documentation and the method it describes.
+- Within a method, separate distinct steps (validation, lookup, transformation, return) with a blank line. Keep related statements together rather than spacing every statement apart.
 - Always brace control-flow bodies, even a single statement or early return. Put opening and closing braces on separate lines for `if`, `else`, loops, `try`, and `catch` blocks.
 - When a method, constructor, delegate, or record signature has more than 3 parameters, put each parameter on its own line:
   ```csharp
