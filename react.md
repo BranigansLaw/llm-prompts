@@ -102,6 +102,18 @@ Based on the answers:
 - Use **Auth0** for authentication when the application requires it.
 - When Auth0 is used, wrap the application with the Auth0 provider and use the Auth0 React SDK (`@auth0/auth0-react`).
 
+### Static SPA sessions (token-mediating backend)
+
+When a static SPA (no server of its own, e.g. Vite on Azure Static Web Apps) signs in against a separate API that issues its own tokens (e.g. TyFi.Auth.Identity), use a token-mediating backend:
+
+- **Access token:** a short-lived JWT kept in memory only and sent as `Authorization: Bearer`. Never write it to `localStorage`, `sessionStorage`, IndexedDB or a cookie readable by JavaScript.
+- **Refresh token:** opaque and rotating. The API sets it only as a `Secure; HttpOnly; SameSite=Strict` cookie scoped to the auth path (for example `Path=/api/auth`). Sign-in and refresh responses must not include it in the body. Logout revokes it server-side and expires the cookie.
+- **Same site:** host the API on a custom subdomain of the SPA's registrable domain, for example `app.example.com` and `api.example.com`. Do not use `*.azurewebsites.net`; browsers treat it as a third-party site and block the cookie. Allow the SPA's exact origins in CORS with credentials enabled. Never use a wildcard.
+- **Request forgery:** cookie-authenticated endpoints accept only `POST`, reject `Origin` values outside the allowlist, and require a custom request header that forces a CORS preflight.
+- **Credentials:** send `credentials: 'include'` only to the auth endpoints. Other API calls use the bearer token with `credentials: 'omit'`.
+- **Startup and tabs:** restore the session on page load by calling refresh. Serialize refreshes across tabs with the Web Locks API, because rotation-reuse detection revokes the whole token family when two tabs redeem the same token. Broadcast sign-out to other tabs.
+- **Failures:** a `401` from refresh means signed out. A network error or `5xx` keeps the cookie and offers Retry.
+
 ## Deployment & Infrastructure
 
 > **If the change involves Terraform additions or changes**, follow the shared Terraform instructions in [`terraform.md`](terraform.md).
