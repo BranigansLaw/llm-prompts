@@ -111,7 +111,7 @@ When a static SPA (no server of its own, e.g. Vite on Azure Static Web Apps) sig
 - **Same site:** host the API on a custom subdomain of the SPA's registrable domain, for example `app.example.com` and `api.example.com`. Do not use `*.azurewebsites.net`; browsers treat it as a third-party site and block the cookie. Allow the SPA's exact origins in CORS with credentials enabled. Never use a wildcard.
 - **Request forgery:** cookie-authenticated endpoints accept only `POST`, reject `Origin` values outside the allowlist, and require a custom request header that forces a CORS preflight.
 - **Credentials:** send `credentials: 'include'` only to the auth endpoints. Other API calls use the bearer token with `credentials: 'omit'`.
-- **Startup and tabs:** restore the session on page load by calling refresh. Serialize refreshes across tabs with the Web Locks API, because rotation-reuse detection revokes the whole token family when two tabs redeem the same token. Broadcast sign-out to other tabs.
+- **Startup and tabs:** restore the session on page load by calling refresh. Run verify, refresh and logout under one cross-tab Web Lock, together with the local state change each triggers. They all replace or clear the one shared cookie, and rotation-reuse detection revokes the whole token family when two tabs redeem the same token. If the Web Locks API is unavailable, do not refresh; let the session expire. If a refresh returns a token for a different user (another tab signed in), reset the session instead of showing the old account's data. Broadcast sign-in and sign-out to other tabs.
 - **Failures:** a `401` from refresh means signed out. A network error or `5xx` keeps the cookie and offers Retry.
 
 ## Deployment & Infrastructure
