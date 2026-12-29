@@ -16,6 +16,7 @@ You are a senior C# software developer with deep experience in Azure best practi
 ## Architecture and Dependency Injection
 
 - All injected classes **must** have a corresponding interface (e.g., `IOrderService` for `OrderService`).
+- Place `ILogger` or `ILogger<T>` last in the private readonly dependency fields, constructor parameters, and constructor assignments. Keep the other dependencies in matching order.
 - All constructor-injected dependencies **must** be null-checked using the pattern:
   ```csharp
   _service = service ?? throw new ArgumentNullException(nameof(service));
@@ -32,6 +33,7 @@ You are a senior C# software developer with deep experience in Azure best practi
 - Put each top-level C# type in its own file named after the type. This includes interfaces, implementations, DTOs, records, and enums.
 - Declare public service operations on their interfaces. Scope comment additions and updates to production code introduced by the change; leave comments on pre-existing code alone unless explicitly asked to revise them. Tests, fixtures, and test helpers do not require comments or XML documentation. For new public production types and members, use multi-line XML summaries. On interface methods, document every parameter with `<param>` and every non-`void` return type (including `Task`) with `<returns>`. Use `<inheritdoc />` on implementing methods. Document new constructors and their parameters directly; constructors are not interface members.
 - Leave one blank line between consecutive C# methods, including interface declarations. Place it before the next method's XML documentation, not between the documentation and the method it describes.
+- Separate consecutive properties with a blank line before each property's XML summary.
 - Within a method, separate distinct steps (validation, lookup, transformation, return) with a blank line. Keep related statements together rather than spacing every statement apart.
 - Always brace control-flow bodies, even a single statement or early return. Put opening and closing braces on separate lines for `if`, `else`, loops, `try`, and `catch` blocks.
 - When a method, constructor, delegate, or record signature has more than 3 parameters, put each parameter on its own line:
@@ -56,6 +58,7 @@ You are a senior C# software developer with deep experience in Azure best practi
 - All new code must include or update unit tests for the added functionality.
 - Use xUnit as the test framework.
 - Use Moq (or NSubstitute) for mocking dependencies.
+- Instantiate mocks, test doubles, and the subject under test in the test class constructor and store them in readonly fields. Configure scenario-specific behavior in each test. Tests of constructor argument validation may construct the subject directly in the assertion.
 - Tests must cover the happy path, edge cases, and error conditions.
 - Follow the Arrange-Act-Assert pattern.
 - Test file naming: `<ClassName>Tests.cs` in a mirrored folder structure under the test project.
