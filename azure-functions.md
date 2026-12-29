@@ -58,9 +58,12 @@ You are a senior C# software developer with deep experience in Azure best practi
 - All new code must include or update unit tests for the added functionality.
 - Use xUnit as the test framework.
 - Use Moq (or NSubstitute) for mocking dependencies.
-- Instantiate mocks, test doubles, and the subject under test in the test class constructor and store them in readonly fields. Configure scenario-specific behavior in each test. Tests of constructor argument validation may construct the subject directly in the assertion.
+- Instantiate all mocks, test doubles, and the subject under test in the test class constructor. Store them in readonly fields. Name the subject under test `_sut`.
 - Tests must cover the happy path, edge cases, and error conditions.
-- Follow the Arrange-Act-Assert pattern.
+- Separate each test method into the following sections, in order, with a blank line between sections. Put the indicated comment immediately above each section:
+  - `// Arrange` — Set up test-specific inputs and mock behavior. If no setup is needed, omit this section and its comment.
+  - `// Act` — Call the method under test on `_sut` and capture the result or exception, if any.
+  - `// Assert` — Check the result, exception, state changes, or mock interactions.
 - Test file naming: `<ClassName>Tests.cs` in a mirrored folder structure under the test project.
 
 ---
