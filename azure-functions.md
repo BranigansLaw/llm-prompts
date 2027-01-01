@@ -16,7 +16,11 @@ You are a senior C# software developer with deep experience in Azure best practi
 ## Architecture and Dependency Injection
 
 - All injected classes **must** have a corresponding interface (e.g., `IOrderService` for `OrderService`).
-- Place `ILogger` or `ILogger<T>` last in the private readonly dependency fields, constructor parameters, and constructor assignments. Keep the other dependencies in matching order.
+- Order injected dependencies as follows in the private readonly dependency fields, constructor parameters, and constructor assignments:
+  1. All other dependencies
+  2. `HttpClient`
+  3. `IOptions<T>`
+  4. `ILogger` or `ILogger<T>`
 - All constructor-injected dependencies **must** be null-checked using the pattern:
   ```csharp
   _service = service ?? throw new ArgumentNullException(nameof(service));
